@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionGlance | Smart Retrieval</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@300;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0f14;
+            --surface-color: #1a1e26;
+            --accent-color: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.4);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding-top: 2rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #fff 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* Search Section */
+        .search-wrapper {
+            position: relative;
+            max-width: 700px;
+            margin: 0 auto 4rem auto;
+            z-index: 10;
+        }
+
+        .search-bar {
+            width: 100%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            padding: 1.5rem 2rem;
+            border-radius: 100px;
+            color: #fff;
+            font-size: 1.2rem;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2.5rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .results-grid.visible {
+            opacity: 1;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--glass-border);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border-color: var(--accent-color);
+        }
+
+        .img-container {
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: #232936;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .card:hover .result-img {
+            transform: scale(1.1);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .score-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .meta {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .meta-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .meta-label {
+            color: var(--text-secondary);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: var(--accent-color);
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Bg Background */
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at top, rgba(79, 70, 229, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-glow"></div>
+    <div class="container">
+        <header>
+            <h1>Fashion<span style="color:var(--accent-color)">Glance</span></h1>
+            <p class="subtitle">Multimodal Intelligence for High-Accuracy Retrieval</p>
+        </header>
+
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" class="search-bar"
+                placeholder="e.g., A girl in a yellow raincoat standing" onkeypress="handleKeyPress(event)">
+            <button class="search-btn" onclick="performSearch()">Search</button>
+        </div>
+
+        <div id="loading" class="loading">
+            <span class="loader"></span>
+            <p style="margin-top: 1rem; color: var(--text-secondary)">Scanning 3,200 images...</p>
+        </div>
+
+        <div id="results" class="results-grid">
+            <!-- Results populated here -->
+        </div>
+    </div>
+
+    <script>
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') performSearch();
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value;
+            if (!query) return;
+
+            const resultsDiv = document.getElementById('results');
+            const loadingDiv = document.getElementById('loading');
+
+            resultsDiv.innerHTML = '';
+            resultsDiv.classList.remove('visible');
+            loadingDiv.style.display = 'block';
+
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                loadingDiv.style.display = 'none';
+
+                if (data.results && data.results.length > 0) {
+                    data.results.forEach((res, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'card';
+                        card.style.animationDelay = `${index * 0.1}s`;
+
+                        card.innerHTML = `
+                            <div class="img-container">
+                                <span class="score-badge">${(res.score * 100).toFixed(1)}% Match</span>
+                                <img src="/dataset/${res.payload.path}" class="result-img" alt="Fashion Result" onerror="this.src='https://via.placeholder.com/300x400?text=No+Image'">
+                            </div>
+                            <div class="card-content">
+                                <div class="meta">
+
+                                    <div class="meta-item" style="margin-top:0.5rem; opacity:0.6; font-size:0.75rem">
+                                        <span>CLIP Base Similarity</span>
+                                        <span>${res.similarities.global.toFixed(4)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        resultsDiv.appendChild(card);
+                    });
+                    resultsDiv.classList.add('visible');
+                } else {
+                    resultsDiv.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 4rem; color: var(--text-secondary)">No relevant images found for this query.</div>';
+                    resultsDiv.classList.add('visible');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                loadingDiv.style.display = 'none';
+                resultsDiv.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: #ef4444">An error occurred while connecting to the intelligence engine.</div>';
+                resultsDiv.classList.add('visible');
+            }
+        }
+
+        // Initial search for welcome feel
+        window.onload = () => {
+            document.getElementById('searchInput').value = 'a standing girl';
+            performSearch();
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,34 @@
+# General Settings
+project_name: "FashionGlance"
+dataset_path: "./Dataset/"
+log_level: "INFO"
+
+# Qdrant Settings
+qdrant:
+  path: "./qdrant_db"
+  collection_name: "fashion_collection"
+  vector_size: 512
+  distance: "Cosine"
+
+# Model Paths
+models:
+  yolo_v8: "yolov8n.pt"
+  clip_model_name: "openai/clip-vit-base-patch32"
+  onnx_export_path: "./models/clip_vit_b32_int8.onnx"
+  cache_dir: "./models/cache"
+
+# Performance Constraints
+thresholds:
+  detection_confidence: 0.25
+  max_batch_size: 100
+  indexing_timeout: 300 # 5 minutes
+
+# Retrieval Settings
+retrieval:
+  top_k: 5
+  compositional_weights:
+    global_sim: 0.6
+    scene_sim: 0.25
+    action_sim: 0.15
+  thresholds:
+    scene_min_sim: 0.1
