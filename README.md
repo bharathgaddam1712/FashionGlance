@@ -14,10 +14,8 @@
 - [Architecture](#-architecture)
 - [Performance](#-performance--benchmarks)
 - [Quick Start](#-quick-start)
-- [Evaluation](#-evaluation)
 - [Technical Deep Dive](#-technical-deep-dive)
 - [Future Work](#-future-work)
-- [License](#-license)
 
 ---
 
@@ -81,10 +79,10 @@ graph LR
 
 The following examples demonstrate the system's precision across various fashion and context attributes:
 
-| Query: "Red tie and white shirt" | Query: "Person in a yellow coat" |
+| Query: "Person in a yellow coat" | Query: "Business attire in office" |
 |:---:|:---:|
 | ![Red tie white shirt](assets/results/1.jpeg) | ![Yellow coat](assets/results/2.jpeg) |
-| **Query: "Casual weekend outfit"** | **Query: "Business attire in office"** |
+| **Query: "Casual weekend outfit"** | **Query: "Red tie and white shirt"** |
 | ![Casual outfit](assets/results/3.jpeg) | ![Business office](assets/results/4.jpeg) |
 
 ---
